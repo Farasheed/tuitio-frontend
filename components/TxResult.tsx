@@ -44,6 +44,7 @@ export function TxResult({
   useEffect(() => {
     if (!confirm) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const start = Date.now();
     let attempt = 0;
 
@@ -66,13 +67,15 @@ export function TxResult({
       if (isTerminalPhase(next)) return;
 
       attempt += 1;
-      setTimeout(tick, txPollDelay(attempt));
+      timer = setTimeout(tick, txPollDelay(attempt));
     };
 
-    const id = setTimeout(tick, txPollDelay(1));
+    // Track every rescheduled timer so unmounting clears the pending poll
+    // instead of leaking it until the next tick fires (#146).
+    timer = setTimeout(tick, txPollDelay(1));
     return () => {
       cancelled = true;
-      clearTimeout(id);
+      if (timer) clearTimeout(timer);
     };
   }, [hash, confirm, onIndexed]);
 

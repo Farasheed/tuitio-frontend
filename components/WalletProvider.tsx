@@ -34,17 +34,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Restore an already-authorized wallet on mount.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const connected = await freighterApi.isConnected();
+        if (cancelled) return;
         if (connected.isConnected) {
           const { address } = await freighterApi.getAddress();
-          if (address) setAddress(address);
+          if (!cancelled && address) setAddress(address);
         }
       } catch {
         // Freighter not installed; the connect button surfaces it.
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const connect = useCallback(async () => {

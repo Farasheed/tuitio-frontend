@@ -97,8 +97,23 @@ demo runs on, and a single-machine tunnel alternative.
 
 ## Configuration
 
+Environment configuration is validated at build time (`pnpm check-env` runs
+the same check) and fails fast with a list of missing or invalid variables.
 See [.env.example](.env.example): backend API URL, RPC URL, network
 passphrase, deployed contract addresses, and the demo token contract/symbol.
+
+- `.env.local` — local overrides (copy `.env.local.example`; ignored by git)
+- `.env.staging` — staging and Vercel preview deployments
+- `.env.production` — production builds
+
+`APP_ENV` (or `VERCEL_ENV`) selects the environment file. Access values through
+the type-safe `env` object in `lib/env.ts`.
+
+## PR previews
+
+Pull requests get an automatic Vercel preview deployment with the URL posted as
+a PR comment. The preview is removed when the PR is merged or closed. Setup is
+described in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Related repositories
 

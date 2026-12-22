@@ -27,14 +27,21 @@ export function CreateGrantForm() {
   const [txHash, setTxHash] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     api
       .institutions()
       .then((list) => {
+        if (cancelled) return;
         const live = list.filter((i) => i.status === "verified");
         setInstitutions(live);
         if (live.length > 0) setInstitution(live[0].address);
       })
-      .catch(() => setError("Could not load institutions from the API"));
+      .catch(() => {
+        if (!cancelled) setError("Could not load institutions from the API");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const perTermSmallest = toSmallestUnit(termAmount || "0", token);

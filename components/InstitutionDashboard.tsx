@@ -30,16 +30,22 @@ export function InstitutionDashboard() {
 
   useEffect(() => {
     if (!address) return;
+    let cancelled = false;
     api
       .institution(address)
       .then((i) => {
+        if (cancelled) return;
         setMe(i);
         setRegistered(true);
       })
       .catch(() => {
+        if (cancelled) return;
         setMe(null);
         setRegistered(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, [address]);
 
   if (!address) {
